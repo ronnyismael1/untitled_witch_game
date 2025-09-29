@@ -1,4 +1,4 @@
-.PHONY: all linux windows clean run run_win
+.PHONY: all linux windows linux_debug windows_debug clean run_windows
 
 CXX = g++
 CXXFLAGS = -Wall -std=c++17
@@ -17,35 +17,64 @@ WIN_SYS_LIBS = -lopengl32 -lgdi32 -lwinmm -lshell32 -luser32 -lkernel32
 SRC := $(shell find src -name '*.cpp')
 
 BUILD_DIR := build
-LNX_OUT := $(BUILD_DIR)/ronny_game
-WIN_OUT := $(BUILD_DIR)/ronny_game.exe
+OUT_DIR_RELEASE := $(BUILD_DIR)/release
+OUT_DIR_DEBUG := $(BUILD_DIR)/debug
 
-all: linux windows
+LNX_OUT_RELEASE := $(OUT_DIR_RELEASE)/ronny_game
+WIN_OUT_RELEASE := $(OUT_DIR_RELEASE)/ronny_game.exe
+
+LNX_OUT_DEBUG := $(OUT_DIR_DEBUG)/ronny_game
+WIN_OUT_DEBUG := $(OUT_DIR_DEBUG)/ronny_game.exe
+
+all: linux windows linux_debug windows_debug
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-linux: $(SRC) | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -I$(RAYLIB_LIN_INC) $(SRC) -o $(LNX_OUT) \
-		-L$(RAYLIB_LIN_LIB) $(LIBS)
-	@echo "Built $(LNX_OUT)"
+$(OUT_DIR_RELEASE): | $(BUILD_DIR)
+	mkdir -p $(OUT_DIR_RELEASE)
 
-windows: $(SRC) | $(BUILD_DIR)
+$(OUT_DIR_DEBUG): | $(BUILD_DIR)
+	mkdir -p $(OUT_DIR_DEBUG)
+
+linux: $(SRC) | $(OUT_DIR_RELEASE)
+	$(CXX) $(CXXFLAGS) -I$(RAYLIB_LIN_INC) $(SRC) -o $(LNX_OUT_RELEASE) \
+		-L$(RAYLIB_LIN_LIB) $(LIBS)
+	@echo "Built $(LNX_OUT_RELEASE)"
+
+windows: $(SRC) | $(OUT_DIR_RELEASE)
 	$(WINDOWS_CC) -std=c++17 -O2 -I$(RAYLIB_WIN_INC) $(SRC) \
 		-Wl,--whole-archive "$(RAYLIB_WIN_LIB)/libraylib.a" -Wl,--no-whole-archive \
-		-o $(WIN_OUT) $(WIN_SYS_LIBS)
-	@echo "Built $(WIN_OUT)"
+		-o $(WIN_OUT_RELEASE) $(WIN_SYS_LIBS)
+	@echo "Built $(WIN_OUT_RELEASE)"
 
-run_linux: linux windows
-	@echo "Running $(LNX_OUT)..."
-	@./$(LNX_OUT)
+windows_debug: $(SRC) | $(OUT_DIR_DEBUG)
+	$(WINDOWS_CC) -std=c++17 -g -O0 -I$(RAYLIB_WIN_INC) $(SRC) \
+		-Wl,--whole-archive "$(RAYLIB_WIN_LIB)/libraylib.a" -Wl,--no-whole-archive \
+		-o $(WIN_OUT_DEBUG) $(WIN_SYS_LIBS)
+	@echo "Built debug $(WIN_OUT_DEBUG)"
 
+linux_debug: $(SRC) | $(OUT_DIR_DEBUG)
+	$(CXX) $(CXXFLAGS) -g -O0 -I$(RAYLIB_LIN_INC) $(SRC) -o $(LNX_OUT_DEBUG) \
+		-L$(RAYLIB_LIN_LIB) $(LIBS)
+	@echo "Built debug $(LNX_OUT_DEBUG)"
+
+run_linux: linux
+	@echo "Running $(LNX_OUT_RELEASE)..."
+	@./$(LNX_OUT_RELEASE)
+
+WIN_STAGE_DIR ?= /mnt/c/tftp/untitled_witchy_game
+WIN_STAGE_EXE := $(WIN_STAGE_DIR)/ronny_game.exe
+WIN_ASSET_DIR  ?= $(abspath .)
+WIN_ASSET_WINC := $(shell wslpath -w '$(WIN_ASSET_DIR)')
+WIN_ASSET_UNC  := $(subst \\wsl.localhost,\\wsl$$,$(WIN_ASSET_WINC))
 run_windows: windows
-	cp "$(WIN_OUT)" "$(TFTP)/ronny_game.exe"
-	@echo "Launching on Windows..."
-	@cmd.exe /C start "" "$(shell wslpath -w $(TFTP))/ronny_game.exe" || \
-	powershell.exe -NoProfile -Command "Start-Process '$(shell wslpath -w $(TFTP))/ronny_game.exe'"
+	@echo "Staging EXE to Windows..."
+	@mkdir -p '$(WIN_STAGE_DIR)'
+	@cp '$(WIN_OUT_RELEASE)' '$(WIN_STAGE_EXE)'
+	@echo "Launching on Windows via PSDrive (no asset copy)..."
+	@powershell.exe -NoProfile -Command '$$root="$(WIN_ASSET_UNC)"; $$exe="$(shell wslpath -w '$(WIN_STAGE_EXE)')"; if (Get-PSDrive W -ErrorAction SilentlyContinue) { Remove-PSDrive W -Force; }; New-PSDrive -Name W -PSProvider FileSystem -Root $$root | Out-Null; Start-Process -FilePath $$exe -WorkingDirectory "W:\"; Start-Sleep -Milliseconds 200; Remove-PSDrive W -Force'
 
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(OUT_DIR_RELEASE)/* $(OUT_DIR_DEBUG)/*
 
