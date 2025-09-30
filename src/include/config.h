@@ -9,10 +9,11 @@
 #define RES_HD_FHD
 
 /*******************
- * ENABLED FEATURES
+ * FILE PATHS
  *******************/
 
 #define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
+#define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
 
 /*******************
  * GAME WINDOW SCENE
@@ -30,15 +31,17 @@
 constexpr int TARGET_FPS = 60;
 constexpr auto WINDOW_TITLE = "Ronny's Game";
 
-
 /*******************
  * WORLD
  *******************/
 
-#define TILE_WIDTH      (8)
-#define TILE_HEIGHT     (8)
-#define WORLD_WIDTH     (20) // 20 * TILE_HEIGHT = 160px
-#define WORLD_HEIGHT    (20) // 20 * TILE_HEIGHT = 160px
+#define MAX_TEXTURES    (2)
+
+#define PADDING         (1)
+#define TILE_WIDTH      (16)
+#define TILE_HEIGHT     (16)
+#define WORLD_WIDTH     (50) // 20 * TILE_HEIGHT = 160px
+#define WORLD_HEIGHT    (50) // 20 * TILE_HEIGHT = 160px
 
 /*******************
  * PLAYER
