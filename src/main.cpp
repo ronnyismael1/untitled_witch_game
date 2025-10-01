@@ -28,35 +28,22 @@ typedef struct _sEntity
  * GLOBAL DEFINES
  ********************************************/
 
-Texture2D textures[MAX_TEXTURES];
-sTile world[WORLD_WIDTH][WORLD_HEIGHT];
-Camera2D camera = { 0 };
-sEntity player;
+/**
+ * @brief Draw a tile from a specified texture at a given position.
+ * @param texture         The texture atlas to draw from.
+ * @return void
+ */
 
 /********************************************
  * FUNCTION PROTOTYPES
  ********************************************/
 
-static void GameStartup(void);
-static void GameUpdate(void);
-static void GameRender(void);
-static void GameShutdown(void);
-
-/**
- * @brief Draw a tile from a specified texture at a given position.
- *
- * This function draws a single tile from a texture atlas (tilemap), allowing selection
- * of the texture source (e.g., world, player, enemy) and the tile index within that texture.
- *
- * @param texture         The texture atlas to draw from.
- * @param texture_index_x The horizontal index of the tile in the atlas.
- * @param texture_index_y The vertical index of the tile in the atlas.
- * @param pos_x           The x position to draw the tile on screen.
- * @param pos_y           The y position to draw the tile on screen.
- * @return void
- */
+static void GameStartup(Texture2D* textures, sTile (*world)[WORLD_HEIGHT], Camera2D* camera, sEntity* player);
+static void GameUpdate(Camera2D* camera, sEntity* player);
+static void GameRender(Texture2D* textures, sTile (*world)[WORLD_HEIGHT], Camera2D* camera, sEntity* player);
+static void GameShutdown(Texture2D* textures);
 static void DrawTile(Texture2D texture, int texture_index_x, int texture_index_y, int pos_x, int pos_y);
-static void ReadUserInput(void);
+static void ReadUserInput(sEntity* player);
 
 /********************************************
  * MAIN ENTRY
@@ -65,27 +52,32 @@ static void ReadUserInput(void);
 int
 main(void)
 {
+    Texture2D textures[MAX_TEXTURES];
+    sTile world[WORLD_WIDTH][WORLD_HEIGHT];
+    Camera2D camera = { 0 };
+    sEntity player;
+
     /* Initialization */
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
     SetTargetFPS(TARGET_FPS);
-    // DisableCursor(); // Limit cursor to relative movement inside the window
+    DisableCursor(); // Limit cursor to relative movement inside the window
 
-    GameStartup();
+    GameStartup(textures, world, &camera, &player);
 
     /* Main game loop */
     while (!WindowShouldClose())
     {
-        ReadUserInput();
+        ReadUserInput(&player);
 
-        GameUpdate();
+        GameUpdate(&camera, &player);
         BeginDrawing();
             ClearBackground(GRAY);
-            GameRender();
+            GameRender(textures, world, &camera, &player);
         EndDrawing();
     }
 
     /* Clean-up */
-    GameShutdown();
+    GameShutdown(textures);
     CloseWindow();
     return 0;}
 
@@ -98,7 +90,7 @@ main(void)
  ********************************************/
 
 static void
-GameStartup(void)
+GameStartup(Texture2D* textures, sTile (*world)[WORLD_HEIGHT], Camera2D* camera, sEntity* player)
 {
     InitAudioDevice();
 
@@ -122,39 +114,39 @@ GameStartup(void)
         }
     }
 
-    player = (sEntity)
+    *player = (sEntity)
     {
         .x = TILE_WIDTH * 3,
         .y = TILE_HEIGHT * 3,
     };
 
-    camera.target = (Vector2){ (float)player.x, (float)player.y};
-    camera.offset = (Vector2){ (float)SCREEN_WIDTH / 2, (float)SCREEN_HEIGHT / 2 };
-    camera.rotation = 0.0f;
-    camera.zoom = 6.0f;
+    camera->target = (Vector2){ (float)player->x, (float)player->y};
+    camera->offset = (Vector2){ (float)SCREEN_WIDTH / 2, (float)SCREEN_HEIGHT / 2 };
+    camera->rotation = 0.0f;
+    camera->zoom = 6.0f;
 }
 
 static void
-GameUpdate(void)
+GameUpdate(Camera2D* camera, sEntity* player)
 {
     float wheel = GetMouseWheelMove();
     if (wheel != 0)
     {
         const float zoom_increment = 0.125f;
-        camera.zoom += (wheel * zoom_increment);
-        if (camera.zoom > 20.0f) camera.zoom = 20.0f;
-        if (camera.zoom < 2.0f) camera.zoom = 2.0f;
+        camera->zoom += (wheel * zoom_increment);
+        if (camera->zoom > 20.0f) camera->zoom = 20.0f;
+        if (camera->zoom < 2.0f) camera->zoom = 2.0f;
     }
 
-    camera.target = (Vector2){(float)player.x, (float)player.y};
+    camera->target = (Vector2){(float)player->x, (float)player->y};
 }
 
 static void
-GameRender(void)
+GameRender(Texture2D* textures, sTile (*world)[WORLD_HEIGHT], Camera2D* camera, sEntity* player)
 {
     sTile tile;
 
-    BeginMode2D(camera);
+    BeginMode2D(*camera);
 
     /* Draw world */
     for (int i = 0; i < WORLD_WIDTH; i++)
@@ -167,19 +159,20 @@ GameRender(void)
     }
 
     /* Draw player */
-    DrawTile(textures[TEXTURE_PLAYER], 0, 0, camera.target.x, camera.target.y);
+    DrawTile(textures[TEXTURE_PLAYER], 0, 0, camera->target.x, camera->target.y);
 
     EndMode2D();
 
-    DrawRectangle(5, 5, 330, 120, Fade(SKYBLUE, 0.5f));
-    DrawRectangleLines(5, 5, 330, 120, BLUE);
-
-    DrawText(TextFormat("Camera Target: (%06.2f, %06.2f)", camera.target.x, camera.target.y), 15, 10, 14, YELLOW);
-    DrawText(TextFormat("Camera Zoom: %06.2f", camera.zoom), 15, 30, 14, YELLOW);
+#ifdef DEBUG_MODE
+    DrawRectangle(5, 5, 350, 120, Fade(SKYBLUE, 0.5f));
+    DrawRectangleLines(5, 5, 350, 120, BLUE);
+    DrawText(TextFormat("Camera Target: (%06.2f, %06.2f)", camera->target.x, camera->target.y), 15, 10, 20, RED);
+    DrawText(TextFormat("Camera Zoom: %06.2f", camera->zoom), 15, 30, 20, RED);
+#endif /* DEBUG_MODE */
 }
 
 static void
-GameShutdown(void)
+GameShutdown(Texture2D* textures)
 {
     for (int i = 0; i < MAX_TEXTURES; i++)
     {
@@ -217,12 +210,12 @@ DrawTile(Texture2D texture,
 }
 
 static void
-ReadUserInput(void)
+ReadUserInput(sEntity* player)
 {
     const float speed = 4.0f;
-    if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) player.y -= speed;
-    if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) player.y += speed;
-    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) player.x -= speed;
-    if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) player.x += speed;
+    if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) player->y -= speed;
+    if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) player->y += speed;
+    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) player->x -= speed;
+    if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) player->x += speed;
 }
 
