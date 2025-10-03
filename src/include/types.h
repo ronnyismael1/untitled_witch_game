@@ -1,8 +1,13 @@
-#ifndef types_h
-#define types_h
+#ifndef _TYPES_H
+#define _TYPES_H
 
 #include "raylib.h"
 #include "config.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 typedef enum _TextureID
 {
@@ -51,5 +56,11 @@ typedef struct _Game
   CameraSys camera;
 } Game;
 
-#endif /* types_h */
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* _TYPES_H */
 

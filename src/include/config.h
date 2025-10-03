@@ -1,6 +1,11 @@
 #ifndef _CONFIG_H
 #define _CONFIG_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 /*******************
  * ENABLED FEATURES
  *******************/
@@ -44,6 +49,11 @@
 /*******************
  * PLAYER
  *******************/
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _CONFIG_H */
 
