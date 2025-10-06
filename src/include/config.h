@@ -17,10 +17,6 @@ extern "C" {
  * FILE PATHS
  *******************/
 
-#define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
-#define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
-#define BG_POTION_SHOP ("assets/images/bg_potion_shop.png")
-
 /*******************
  * GAME WINDOW SCENE
  *******************/
@@ -46,6 +42,7 @@ extern "C" {
 #define TILE_HEIGHT     (16)
 #define WORLD_WIDTH     (50) // 20 * TILE_HEIGHT = 160px
 #define WORLD_HEIGHT    (50) // 20 * TILE_HEIGHT = 160px
+#define UI_BG_MAX 16
 
 /*******************
  * PLAYER

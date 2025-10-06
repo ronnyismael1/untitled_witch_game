@@ -11,6 +11,12 @@ player_center(const PlayerSys* p)
 }
 
 void
+camera_sync_viewport(CameraSys* c)
+{
+    c->cam.offset = (Vector2){ GetRenderWidth() * 0.5f, GetRenderHeight() * 0.5f };
+}
+
+void
 camera_init(CameraSys* c, const PlayerSys* p)
 {
 #if 0

@@ -3,6 +3,7 @@
 #include "ui.h"
 #include "types.h"
 #include "assets.h"
+#include "camera.h"
 
 /*
     I think it will be good to eventually have this module
@@ -113,12 +114,18 @@ draw_boarding_screen(void)
 }
 
 static void
-draw_title_screen(const UI* ui, const Assets* asset)
+draw_title_screen(const UI* ui, const Assets* asset, CameraSys* cam)
 {
-    int screen_width  = GetScreenWidth();
-    int screen_height = GetScreenHeight();
+    int screen_width  = GetRenderWidth();
+    int screen_height = GetRenderHeight();
 
-    Texture2D bg = assets_get(asset, TEXTURE_UI_BG);
+    Texture2D bg = {};
+    if (0 < asset->ui_bgs_count)
+    {
+        const float period = 20.0f;
+        int idx = (int)(GetTime() / period) % asset->ui_bgs_count;
+        bg = asset->ui_bgs[idx];
+    }
 
     /* subtle animation */
     float t = (float)GetTime();
@@ -126,9 +133,16 @@ draw_title_screen(const UI* ui, const Assets* asset)
     float panX = 8.0f * sinf(t * 0.15f);
     float panY = 6.0f * cosf(t * 0.12f);
 
-    draw_texture_cover(bg, zoom, panX, panY);
+    if (bg.id)
+    {
+        draw_texture_cover(bg, zoom, panX, panY);
+    }
+    else
+    {
+        DrawRectangle(0, 0, screen_width, screen_height, BLACK);
+    }
 
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+    DrawRectangle(0, 0, screen_width, screen_height, Fade(BLACK, 0.6f));
 
     const char* title = "Untitled Witch Game";
     int font_size_title = 60;
@@ -143,6 +157,7 @@ draw_title_screen(const UI* ui, const Assets* asset)
         ((UI*)ui)->currentScreen = GAMEPLAY;
         ((UI*)ui)->currentOverlay = NONE;
         ((UI*)ui)->game_is_paused = false;
+        camera_sync_viewport(cam);
         DisableCursor();
     }
 }
@@ -174,12 +189,6 @@ ui_update(UI* ui)
 
     if (TITLE == ui->currentScreen)
     {
-        /* NOTE: dummy for now, delete later */
-        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
-        {
-            ui->currentScreen = GAMEPLAY;
-            DisableCursor();
-        }
     }
 
     if (GAMEPLAY == ui->currentScreen)
@@ -203,7 +212,7 @@ ui_update(UI* ui)
 }
 
 void
-ui_render(const UI* ui, const Assets* asset)
+ui_render(const UI* ui, const Assets* asset, CameraSys* cam)
 {
     switch (ui->currentScreen)
     {
@@ -214,7 +223,7 @@ ui_render(const UI* ui, const Assets* asset)
 
         case TITLE:
         {
-            draw_title_screen(ui, asset);
+            draw_title_screen(ui, asset, cam);
         } break;
 
         case GAMEPLAY:

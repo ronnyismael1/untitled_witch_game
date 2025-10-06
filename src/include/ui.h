@@ -16,7 +16,7 @@ typedef struct _Button
 } Button;
 
 void ui_update(UI* ui);
-void ui_render(const UI* ui, const Assets* asset);
+void ui_render(const UI* ui, const Assets* asset, CameraSys* cam);
 
 
 #ifdef __cplusplus

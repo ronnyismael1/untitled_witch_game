@@ -13,7 +13,6 @@ typedef enum _TextureID
 {
     TEXTURE_WORLD = 0,
     TEXTURE_PLAYER,
-    TEXTURE_UI_BG,
     TEX__COUNT
 } TextureID;
 
@@ -32,6 +31,8 @@ typedef struct _Entity
 typedef struct _Assets
 {
     Texture2D textures[TEX__COUNT];
+    Texture2D ui_bgs[UI_BG_MAX];
+    int ui_bgs_count;
 } Assets;
 
 typedef struct _World

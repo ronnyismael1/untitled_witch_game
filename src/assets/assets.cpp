@@ -1,8 +1,33 @@
 #include "assets.h"
 
+#define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
+#define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
+
+static const char* UI_BG_FILES[] =
+{
+    "assets/images/background/bg_potion_shop.png",
+    "assets/images/background/bg_cat_in_town.png",
+    "assets/images/background/bg_broom_flight.png",
+    "assets/images/background/bg_forest_harvesting.png",
+    "assets/images/background/bg_potion_market.png",
+    "assets/images/background/bg_brewing_gone_wrong.png",
+    "assets/images/background/bg_brewing_pot.png",
+    "assets/images/background/bg_owl_brew.png",
+};
+
+// static const char* UI_TILEMAP_FILES[] =
+// {
+//     "assets/world/roguelikeSheet_transparent.png",
+//     "assets/player/roguelikeChar_transparent.png",
+// };
+
+#define UI_BG_FILE_COUNT    ((int)(sizeof(UI_BG_FILES)/sizeof(UI_BG_FILES[0])))
+// #define UI_BG_TILEMAP_COUNT ((int)(sizeof(UI_TILEMAP_FILES)/sizeof(UI_TILEMAP_FILES[0])))
+
 void
 assets_init(Assets* a)
 {
+
     Image img = LoadImage(WORLD_TILEMAP);
     a->textures[TEXTURE_WORLD] = LoadTextureFromImage(img);
     UnloadImage(img);
@@ -11,8 +36,21 @@ assets_init(Assets* a)
     a->textures[TEXTURE_PLAYER] = LoadTextureFromImage(img);
     UnloadImage(img);
 
-    a->textures[TEXTURE_UI_BG] = LoadTexture(BG_POTION_SHOP);
-    SetTextureFilter(a->textures[TEXTURE_UI_BG], TEXTURE_FILTER_BILINEAR);
+    a->ui_bgs_count = 0;
+
+    for (int i = 0; ((i < UI_BG_FILE_COUNT) && (a->ui_bgs_count < UI_BG_MAX)); ++i)
+    {
+        Texture2D t = LoadTexture(UI_BG_FILES[i]);
+        if (0 != t.id)
+        {
+            SetTextureFilter(t, TEXTURE_FILTER_BILINEAR);
+            a->ui_bgs[a->ui_bgs_count++] = t;
+        }
+        else
+        {
+            TraceLog(LOG_WARNING, "[UI BG]: Failed to load '%s'", UI_BG_FILES[i]);
+        }
+    }
 }
 
 void
@@ -24,6 +62,10 @@ assets_shutdown(Assets* a)
         {
             UnloadTexture(a->textures[i]);
         }
+    }
+    for (int i = 0; i < a->ui_bgs_count; ++i)
+    {
+        if (a->ui_bgs[i].id) UnloadTexture(a->ui_bgs[i]);
     }
 }
 

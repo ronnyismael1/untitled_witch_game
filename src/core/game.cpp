@@ -40,7 +40,7 @@ void
 game_render(Game* g)
 {
     BeginDrawing();
-    ClearBackground(GRAY);
+    ClearBackground(BLUE);
 
     render_begin_2d(g->camera.cam);
     world_render(&g->world, &g->assets);
@@ -54,7 +54,7 @@ game_render(Game* g)
     DrawText(TextFormat("Camera Zoom: %.2f", g->camera.cam.zoom), 15, 30, 20, RED);
 #endif
 
-    ui_render(&g->ui, &g->assets);
+    ui_render(&g->ui, &g->assets, &g->camera);
     EndDrawing();
 }
 
