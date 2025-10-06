@@ -32,6 +32,7 @@ typedef struct _Assets
 {
     Texture2D textures[TEX__COUNT];
     Texture2D ui_bgs[UI_BG_MAX];
+    Sound sfx_click;
     int ui_bgs_count;
 } Assets;
 

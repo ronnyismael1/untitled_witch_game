@@ -2,6 +2,7 @@
 
 #define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
 #define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
+#define SFX_UI_CLICK  ("assets/sounds/tap.wav")
 
 static const char* UI_BG_FILES[] =
 {
@@ -51,6 +52,10 @@ assets_init(Assets* a)
             TraceLog(LOG_WARNING, "[UI BG]: Failed to load '%s'", UI_BG_FILES[i]);
         }
     }
+
+    a->sfx_click = LoadSound(SFX_UI_CLICK);
+    if (!a->sfx_click.frameCount) TraceLog(LOG_WARNING, "SFX: failed to load %s", SFX_UI_CLICK);
+    SetSoundVolume(a->sfx_click, 0.8f);
 }
 
 void
@@ -67,6 +72,7 @@ assets_shutdown(Assets* a)
     {
         if (a->ui_bgs[i].id) UnloadTexture(a->ui_bgs[i]);
     }
+    if (a->sfx_click.frameCount) UnloadSound(a->sfx_click);
 }
 
 Texture2D

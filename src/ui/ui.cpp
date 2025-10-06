@@ -1,9 +1,9 @@
 #include <raylib.h>
 #include <math.h>
 #include "ui.h"
+#include "camera.h"
 #include "types.h"
 #include "assets.h"
-#include "camera.h"
 
 /*
     I think it will be good to eventually have this module
@@ -32,6 +32,20 @@
         DisableCursor();\
     } while(0)
 
+static bool
+ui_rect_clicked(Rectangle r)
+{
+    Vector2 m = GetMousePosition();
+    return (CheckCollisionPointRec(m, r) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON));
+}
+
+static Rectangle
+title_start_rect(void)
+{
+    const int sw = GetRenderWidth();
+    const int sh = GetRenderHeight();
+    return ((Rectangle){ (float)(sw*0.5f - 100.0f), (float)(sh*0.5f + 20.0f), 200.0f, 50.0f });
+}
 
 static void
 draw_texture_cover(Texture2D tex, float zoom, float panX, float panY)
@@ -55,8 +69,8 @@ draw_texture_cover(Texture2D tex, float zoom, float panX, float panY)
     DrawTexturePro(tex, src, dst, (Vector2){0,0}, 0.0f, WHITE);
 }
 
-static bool
-ui_button(Button* btn)
+static void
+ui_draw_button(Button* btn)
 {
     Vector2 mouse = GetMousePosition();
     btn->is_hovered = CheckCollisionPointRec(mouse, btn->bounds);
@@ -82,7 +96,6 @@ ui_button(Button* btn)
     int text_x = (int)(btn->bounds.x + (btn->bounds.width - text_width) / 2);
     int text_y = (int)(btn->bounds.y + (btn->bounds.height - font_size) / 2);
     DrawText(btn->label, text_x, text_y, font_size, BLACK);
-    return (btn->is_hovered && btn->is_pressed);
 }
 
 static void
@@ -114,7 +127,7 @@ draw_boarding_screen(void)
 }
 
 static void
-draw_title_screen(const UI* ui, const Assets* asset, CameraSys* cam)
+draw_title_screen(const Assets* asset)
 {
     int screen_width  = GetRenderWidth();
     int screen_height = GetRenderHeight();
@@ -150,20 +163,14 @@ draw_title_screen(const UI* ui, const Assets* asset, CameraSys* cam)
     int y_title = (screen_height - font_size_title) / 2 - 40;
     DrawText(title, x_title, y_title, font_size_title, RAYWHITE);
 
-    Button start_btn = { .bounds = { (float)(screen_width/2 - 100), (float)(screen_height/2 + 20), 200.0f, 50.0f }, .label = "Start Game" , false , false};
-
-    if (ui_button(&start_btn))
-    {
-        ((UI*)ui)->currentScreen = GAMEPLAY;
-        ((UI*)ui)->currentOverlay = NONE;
-        ((UI*)ui)->game_is_paused = false;
-        camera_sync_viewport(cam);
-        DisableCursor();
-    }
+    Button start_btn{};
+    start_btn.bounds = title_start_rect();
+    start_btn.label  = "Start Game";
+    ui_draw_button(&start_btn);
 }
 
 void
-ui_update(UI* ui)
+ui_update(UI* ui, Assets* asset, CameraSys* cam)
 {
     /* need to remove this check later */
     ui->game_is_paused = (ui->currentScreen != GAMEPLAY) || (ui->currentOverlay != NONE);
@@ -183,12 +190,23 @@ ui_update(UI* ui)
     {
         if ((0 != GetKeyPressed()) && (!IsKeyPressed(KEY_F11)))
         {
+            if (IsAudioDeviceReady()) PlaySound(assets_click(asset));
             ui->currentScreen = TITLE;
         }
     }
 
     if (TITLE == ui->currentScreen)
     {
+        /* keyboard start */
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER) || ui_rect_clicked(title_start_rect()))
+        {
+            if (IsAudioDeviceReady()) PlaySound(assets_click(asset));
+            ui->currentScreen  = GAMEPLAY;
+            ui->currentOverlay = NONE;
+            ui->game_is_paused = false;
+            camera_sync_viewport(cam);
+            DisableCursor();
+        }
     }
 
     if (GAMEPLAY == ui->currentScreen)
@@ -212,7 +230,7 @@ ui_update(UI* ui)
 }
 
 void
-ui_render(const UI* ui, const Assets* asset, CameraSys* cam)
+ui_render(const UI* ui, const Assets* asset)
 {
     switch (ui->currentScreen)
     {
@@ -223,7 +241,7 @@ ui_render(const UI* ui, const Assets* asset, CameraSys* cam)
 
         case TITLE:
         {
-            draw_title_screen(ui, asset, cam);
+            draw_title_screen(asset);
         } break;
 
         case GAMEPLAY:

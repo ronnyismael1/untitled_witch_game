@@ -27,7 +27,7 @@ game_init(Game* g)
 void
 game_update(Game* g)
 {
-    ui_update(&g->ui);
+    ui_update(&g->ui, &g->assets, &g->camera);
     when_true(g->ui.game_is_paused, exit);
 
     player_update(&g->players);
@@ -54,7 +54,7 @@ game_render(Game* g)
     DrawText(TextFormat("Camera Zoom: %.2f", g->camera.cam.zoom), 15, 30, 20, RED);
 #endif
 
-    ui_render(&g->ui, &g->assets, &g->camera);
+    ui_render(&g->ui, &g->assets);
     EndDrawing();
 }
 

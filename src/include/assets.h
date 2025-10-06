@@ -12,6 +12,7 @@ void assets_init(Assets* a);
 void assets_shutdown(Assets* a);
 Texture2D assets_get(const Assets* a, TextureID id);
 
+static inline Sound assets_click(const Assets* a) { return a->sfx_click; }
 
 #ifdef __cplusplus
 }
