@@ -10,6 +10,9 @@ assets_init(Assets* a)
     img = LoadImage(PLAYER_TILEMAP);
     a->textures[TEXTURE_PLAYER] = LoadTextureFromImage(img);
     UnloadImage(img);
+
+    a->textures[TEXTURE_UI_BG] = LoadTexture(BG_POTION_SHOP);
+    SetTextureFilter(a->textures[TEXTURE_UI_BG], TEXTURE_FILTER_BILINEAR);
 }
 
 void

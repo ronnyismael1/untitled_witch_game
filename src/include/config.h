@@ -19,6 +19,7 @@ extern "C" {
 
 #define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
 #define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
+#define BG_POTION_SHOP ("assets/images/bg_potion_shop.png")
 
 /*******************
  * GAME WINDOW SCENE

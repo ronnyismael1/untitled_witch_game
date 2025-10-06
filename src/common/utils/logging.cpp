@@ -1,4 +1,5 @@
 #include "logging.h"
+#include "config.h"
 #include <stdio.h>
 #include <time.h>
 

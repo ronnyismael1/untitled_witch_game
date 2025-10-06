@@ -11,9 +11,10 @@ extern "C" {
 
 typedef enum _TextureID
 {
-  TEXTURE_WORLD = 0,
-  TEXTURE_PLAYER,
-  TEX__COUNT
+    TEXTURE_WORLD = 0,
+    TEXTURE_PLAYER,
+    TEXTURE_UI_BG,
+    TEX__COUNT
 } TextureID;
 
 typedef struct _Tile
@@ -30,30 +31,53 @@ typedef struct _Entity
 
 typedef struct _Assets
 {
-  Texture2D textures[TEX__COUNT];
+    Texture2D textures[TEX__COUNT];
 } Assets;
 
 typedef struct _World
 {
-  Tile grid[WORLD_HEIGHT][WORLD_HEIGHT];
+    Tile grid[WORLD_HEIGHT][WORLD_HEIGHT];
 } World;
 
 typedef struct _PlayerSys
 {
-  Entity player;
+    Entity player;
 } PlayerSys;
 
 typedef struct _CameraSys
 {
-  Camera2D cam;
+    Camera2D cam;
 } CameraSys;
+
+typedef enum _Screen
+{
+    BOARDING = 0,
+    TITLE,
+    GAMEPLAY,
+    ENDING,
+} Screen;
+
+typedef enum _Overlay
+{
+    NONE = 0,
+    OPTIONS,
+    INVENTORY,
+} Overlay;
+
+typedef struct _UI
+{
+    Screen currentScreen;
+    Overlay currentOverlay;
+    bool game_is_paused;
+} UI;
 
 typedef struct _Game
 {
-  Assets assets;
-  World world;
-  PlayerSys players;
-  CameraSys camera;
+    Assets assets;
+    World world;
+    PlayerSys players;
+    CameraSys camera;
+    UI ui;
 } Game;
 
 

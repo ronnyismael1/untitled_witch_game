@@ -4,10 +4,12 @@
 int
 main(void)
 {
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
-    SetTargetFPS(TARGET_FPS);
-    DisableCursor(); // Limit cursor to relative movement inside the window
     SetTraceLogCallback(CustomLog);
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
+    SetWindowMinSize(800, 450);
+    SetExitKey(KEY_NULL); /* we dont want to exit game with esc key */
+    SetTargetFPS(60);
 
     Game game = {};
     game_init(&game);
