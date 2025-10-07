@@ -1,6 +1,14 @@
 #ifndef _CONFIG_H
 #define _CONFIG_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+#define GAME_NAME   ("MOONVEIL HOLLOW")
+
+
 /*******************
  * ENABLED FEATURES
  *******************/
@@ -11,9 +19,6 @@
 /*******************
  * FILE PATHS
  *******************/
-
-#define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
-#define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
 
 /*******************
  * GAME WINDOW SCENE
@@ -40,10 +45,16 @@
 #define TILE_HEIGHT     (16)
 #define WORLD_WIDTH     (50) // 20 * TILE_HEIGHT = 160px
 #define WORLD_HEIGHT    (50) // 20 * TILE_HEIGHT = 160px
+#define UI_BG_MAX 16
 
 /*******************
  * PLAYER
  *******************/
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _CONFIG_H */
 

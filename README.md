@@ -1,7 +1,6 @@
-# UNTITLED WITCH GAME PROJECT
+# MOONVEIL HOLLOW
 
 2D Witch Stardew-like game<br>
-*Potential Name?:* Moonveil Hollow
 
 ## Setting up Development Environment
 
@@ -33,3 +32,8 @@ cmake -B build-win -S . -DBUILD_SHARED_LIBS=OFF -DPLATFORM=Desktop -DCMAKE_SYSTE
 
 cmake --build build-win --config Release -j
 ```
+
+## DEBUGGING
+
+`find . -type f -name "*.cpp" -exec sh -c 'echo "==== {} ===="; cat "{}"' \;`
+
