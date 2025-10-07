@@ -1,8 +1,11 @@
 #include "assets.h"
+#include "types.h"
 
 #define WORLD_TILEMAP ("assets/world/roguelikeSheet_transparent.png")
 #define PLAYER_TILEMAP ("assets/player/roguelikeChar_transparent.png")
 #define SFX_UI_CLICK  ("assets/sounds/tap.wav")
+#define WITCH_HAT ("assets/images/witch_hat.png")
+#define GOODBYE_CAT ("assets/images/goodbye_cat.png")
 
 static const char* UI_BG_FILES[] =
 {
@@ -53,6 +56,26 @@ assets_init(Assets* a)
         }
     }
 
+    a->textures[TEXTURE_WITCH_HAT] = LoadTexture(WITCH_HAT);
+    if (!a->textures[TEXTURE_WITCH_HAT].id)
+    {
+        TraceLog(LOG_WARNING, "UI: Failed to load WITCH_HAT '%s'", WITCH_HAT);
+    }
+    else
+    {
+        SetTextureFilter(a->textures[TEXTURE_WITCH_HAT], TEXTURE_FILTER_BILINEAR);
+    }
+
+    a->textures[TEXTURE_GOODBYE_CAT] = LoadTexture(GOODBYE_CAT);
+    if (!a->textures[TEXTURE_GOODBYE_CAT].id)
+    {
+        TraceLog(LOG_WARNING, "UI: Failed to load GOODBYE_CAT '%s'", GOODBYE_CAT);
+    }
+    else
+    {
+        SetTextureFilter(a->textures[TEXTURE_GOODBYE_CAT], TEXTURE_FILTER_BILINEAR);
+    }
+
     a->sfx_click = LoadSound(SFX_UI_CLICK);
     if (!a->sfx_click.frameCount) TraceLog(LOG_WARNING, "SFX: failed to load %s", SFX_UI_CLICK);
     SetSoundVolume(a->sfx_click, 0.8f);
@@ -71,6 +94,16 @@ assets_shutdown(Assets* a)
     for (int i = 0; i < a->ui_bgs_count; ++i)
     {
         if (a->ui_bgs[i].id) UnloadTexture(a->ui_bgs[i]);
+    }
+    if (a->textures[TEXTURE_WITCH_HAT].id)
+    {
+        UnloadTexture(a->textures[TEXTURE_WITCH_HAT]);
+        a->textures[TEXTURE_WITCH_HAT].id = 0;
+    }
+    if (a->textures[TEXTURE_GOODBYE_CAT].id)
+    {
+        UnloadTexture(a->textures[TEXTURE_GOODBYE_CAT]);
+        a->textures[TEXTURE_GOODBYE_CAT].id = 0;
     }
     if (a->sfx_click.frameCount) UnloadSound(a->sfx_click);
 }

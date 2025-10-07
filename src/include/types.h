@@ -13,6 +13,8 @@ typedef enum _TextureID
 {
     TEXTURE_WORLD = 0,
     TEXTURE_PLAYER,
+    TEXTURE_WITCH_HAT,    /* todo: move to png struct and put that in assets? */
+    TEXTURE_GOODBYE_CAT,  /* ^^ */
     TEX__COUNT
 } TextureID;
 
