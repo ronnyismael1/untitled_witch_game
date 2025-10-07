@@ -1,7 +1,6 @@
-# UNTITLED WITCH GAME PROJECT
+# MOONVEIL HOLLOW
 
 2D Witch Stardew-like game<br>
-*Potential Name?:* Moonveil Hollow
 
 ## Setting up Development Environment
 

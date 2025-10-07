@@ -1,7 +1,7 @@
 .PHONY: all linux windows linux_debug windows_debug clean run_windows
 
 
-GAME_NAME := untitled_witchy_game
+GAME_NAME := moonveil_hollow
 
 
 #--------------------------------------
@@ -76,7 +76,7 @@ run_linux: linux
 	@echo "Running $(LNX_OUT_RELEASE)..."
 	@./$(LNX_OUT_RELEASE)
 
-WIN_STAGE_DIR ?= /mnt/c/tftp/untitled_witchy_game
+WIN_STAGE_DIR ?= /mnt/c/tftp/$(GAME_NAME)
 WIN_STAGE_EXE := $(WIN_STAGE_DIR)/$(GAME_NAME).exe
 WIN_ASSET_DIR  ?= $(abspath .)
 WIN_ASSET_WINC := $(shell wslpath -w '$(WIN_ASSET_DIR)')

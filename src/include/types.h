@@ -13,6 +13,8 @@ typedef enum _TextureID
 {
     TEXTURE_WORLD = 0,
     TEXTURE_PLAYER,
+    TEXTURE_WITCH_HAT,    /* todo: move to png struct and put that in assets? */
+    TEXTURE_GOODBYE_CAT,  /* ^^ */
     TEX__COUNT
 } TextureID;
 
@@ -41,9 +43,21 @@ typedef struct _World
     Tile grid[WORLD_HEIGHT][WORLD_HEIGHT];
 } World;
 
+typedef struct _Item
+{
+    int id;
+    const char* name;
+    Texture2D icon;
+} Item;
+
+typedef struct _Inventory
+{
+} Inventory;
+
 typedef struct _PlayerSys
 {
     Entity player;
+    Inventory inventory;
 } PlayerSys;
 
 typedef struct _CameraSys

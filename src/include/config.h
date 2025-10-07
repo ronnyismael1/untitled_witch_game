@@ -6,6 +6,9 @@ extern "C" {
 #endif
 
 
+#define GAME_NAME   ("MOONVEIL HOLLOW")
+
+
 /*******************
  * ENABLED FEATURES
  *******************/
