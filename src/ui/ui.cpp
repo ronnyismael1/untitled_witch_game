@@ -302,7 +302,7 @@ draw_options_overlay(void)
 }
 
 void
-ui_update(UI* ui, Assets* asset, CameraSys* cam)
+ui_update(UI* ui, Assets* asset)
 {
     /* need to remove this check later */
     ui->game_is_paused = (ui->currentScreen != GAMEPLAY) || (ui->currentOverlay != NONE);
@@ -329,7 +329,7 @@ ui_update(UI* ui, Assets* asset, CameraSys* cam)
             ui->currentScreen  = GAMEPLAY;
             ui->currentOverlay = NONE;
             ui->game_is_paused = false;
-            camera_sync_viewport(cam);
+            // camera_sync_viewport(cam);
             DisableCursor();
         }
         if (ui_rect_clicked(title_options_rect()))

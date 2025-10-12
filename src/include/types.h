@@ -24,10 +24,17 @@ typedef struct _Tile
     int y;
 } Tile;
 
+typedef struct _Position
+{
+    Vector3 coords;
+    Vector3 dir;
+    Vector3 velocity;
+    bool isGrounded;
+} Position;
+
 typedef struct _Entity
 {
-    int x;
-    int y;
+    Position position;
 } Entity;
 
 typedef struct _Assets
@@ -52,17 +59,26 @@ typedef struct _Item
 
 typedef struct _Inventory
 {
+    Item items[10];
+    int item_count;
 } Inventory;
 
 typedef struct _PlayerSys
 {
     Entity player;
     Inventory inventory;
+    float headLerp;
+    float headTimer;
+    float walkLerp;
+    Vector2 lookRotation;
+    Vector2 lean;
+    Vector2 sensitivity;
 } PlayerSys;
 
 typedef struct _CameraSys
 {
-    Camera2D cam;
+    Camera3D cam;
+    float headTimer;
 } CameraSys;
 
 typedef enum _Screen

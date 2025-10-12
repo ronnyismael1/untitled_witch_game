@@ -10,7 +10,7 @@ extern "C" {
 
 void player_init(PlayerSys* p);
 void player_update(PlayerSys* p);
-void player_render(const PlayerSys* p, const Assets* a);
+void player_render(void);
 
 
 #ifdef __cplusplus

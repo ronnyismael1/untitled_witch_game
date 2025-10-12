@@ -1,9 +1,6 @@
 #include "render.h"
 #include "config.h"
 
-void render_begin_2d(Camera2D cam) { BeginMode2D(cam); }
-void render_end_2d(void) { EndMode2D(); }
-
 void
 render_draw_tile(Texture2D atlas, int tx, int ty, int px, int py)
 {

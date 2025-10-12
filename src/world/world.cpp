@@ -1,31 +1,59 @@
 #include "world.h"
-#include "render.h"
-#include "assets.h"
 
-void
-world_init(World* w)
+static void
+draw_manual_dev_map(void)
 {
-    for (int i = 0; i < WORLD_WIDTH; i++)
+    const int floorExtent = 25;
+    const float tileSize = 5.0f;
+    const Color tileColor1 = (Color){ 150, 200, 200, 255 };
+
+    // Floor tiles
+    for (int y = -floorExtent; y < floorExtent; y++)
     {
-        for (int j = 0; j < WORLD_HEIGHT; j++)
+        for (int x = -floorExtent; x < floorExtent; x++)
         {
-            w->grid[i][j].x = i;
-            w->grid[i][j].y = j;
+            if ((y & 1) && (x & 1))
+            {
+                DrawPlane((Vector3){ x*tileSize, 0.0f, y*tileSize}, (Vector2){ tileSize, tileSize }, tileColor1);
+            }
+            else if (!(y & 1) && !(x & 1))
+            {
+                DrawPlane((Vector3){ x*tileSize, 0.0f, y*tileSize}, (Vector2){ tileSize, tileSize }, LIGHTGRAY);
+            }
         }
     }
+
+    const Vector3 towerSize = (Vector3){ 16.0f, 32.0f, 16.0f };
+    const Color towerColor = (Color){ 150, 200, 200, 255 };
+
+    Vector3 towerPos = (Vector3){ 16.0f, 16.0f, 16.0f };
+    DrawCubeV(towerPos, towerSize, towerColor);
+    DrawCubeWiresV(towerPos, towerSize, DARKBLUE);
+
+    towerPos.x *= -1;
+    DrawCubeV(towerPos, towerSize, towerColor);
+    DrawCubeWiresV(towerPos, towerSize, DARKBLUE);
+
+    towerPos.z *= -1;
+    DrawCubeV(towerPos, towerSize, towerColor);
+    DrawCubeWiresV(towerPos, towerSize, DARKBLUE);
+
+    towerPos.x *= -1;
+    DrawCubeV(towerPos, towerSize, towerColor);
+    DrawCubeWiresV(towerPos, towerSize, DARKBLUE);
+
+    // Red sun
+    DrawSphere((Vector3){ 300.0f, 300.0f, 0.0f }, 100.0f, (Color){ 255, 0, 0, 255 });
 }
 
 void
-world_render(const World* w, const Assets* a)
+world_init(void)
 {
-    Texture2D atlas = assets_get(a, TEXTURE_WORLD);
-    for (int i = 0; i < WORLD_WIDTH; i++)
-    {
-        for (int j = 0; j < WORLD_HEIGHT; j++)
-        {
-            const Tile t = w->grid[i][j];
-            render_draw_tile(atlas, 5, 0, t.x * TILE_WIDTH, t.y * TILE_HEIGHT);
-        }
-    }
+}
+
+void
+world_render(void)
+{
+    draw_manual_dev_map();
 }
 

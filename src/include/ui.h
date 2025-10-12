@@ -15,7 +15,7 @@ typedef struct _Button
     bool is_pressed;
 } Button;
 
-void ui_update(UI* ui, Assets* asset, CameraSys* cam);
+void ui_update(UI* ui, Assets* asset);
 void ui_render(const UI* ui, const Assets* asset);
 
 

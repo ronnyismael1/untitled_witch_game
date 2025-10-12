@@ -8,8 +8,8 @@ extern "C" {
 #endif
 
 
-void world_init(World* w);
-void world_render(const World* w, const Assets* a);
+void world_init(void);
+void world_render(void);
 
 
 #ifdef __cplusplus

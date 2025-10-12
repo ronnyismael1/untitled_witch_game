@@ -8,9 +8,8 @@ extern "C" {
 #endif
 
 
-void camera_sync_viewport(CameraSys* c);
-void camera_init(CameraSys* c, const PlayerSys* p);
-void camera_update(CameraSys* c, const PlayerSys* p);
+void camera_init(CameraSys* c, PlayerSys* p);
+void camera_update(CameraSys* c, PlayerSys* p);
 
 
 #ifdef __cplusplus

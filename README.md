@@ -1,6 +1,6 @@
 # MOONVEIL HOLLOW
 
-2D Witch Stardew-like game<br>
+3D Witch Stardew-like game<br>
 
 ## Setting up Development Environment
 

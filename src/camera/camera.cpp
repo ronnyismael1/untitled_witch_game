@@ -1,68 +1,106 @@
 #include "camera.h"
+#include "types.h"
 
-static inline Vector2
-player_center(const PlayerSys* p)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+# include "raymath.h"
+#pragma GCC diagnostic pop
+
+static void
+UpdateCameraFPS(Camera* c, PlayerSys* p)
 {
-    return (Vector2)
+    const Vector3 up = (Vector3){ 0.0f, 1.0f, 0.0f };
+    const Vector3 targetOffset = (Vector3){ 0.0f, 0.0f, -1.0f };
+
+    // Left and right
+    Vector3 yaw = Vector3RotateByAxisAngle(targetOffset, up, p->lookRotation.x);
+
+    // Clamp view up
+    float maxAngleUp = Vector3Angle(up, yaw);
+    maxAngleUp -= 0.001f; // Avoid numerical errors
+    if ( -(p->lookRotation.y) > maxAngleUp) { p->lookRotation.y = -maxAngleUp; }
+
+    // Clamp view down
+    float maxAngleDown = Vector3Angle(Vector3Negate(up), yaw);
+    maxAngleDown *= -1.0f; // Downwards angle is negative
+    maxAngleDown += 0.001f; // Avoid numerical errors
+    if ( -(p->lookRotation.y) < maxAngleDown) { p->lookRotation.y = -maxAngleDown; }
+
+    // Up and down
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(yaw, up));
+
+    // Rotate view vector around right axis
+    float pitchAngle = -p->lookRotation.y - p->lean.y;
+    pitchAngle = Clamp(pitchAngle, -PI/2 + 0.0001f, PI/2 - 0.0001f); // Clamp angle so it doesn't go past straight up or straight down
+    Vector3 pitch = Vector3RotateByAxisAngle(yaw, right, pitchAngle);
+
+    // Head animation
+    // Rotate up direction around forward axis
+    float headSin = sin(p->headTimer*PI);
+    float headCos = cos(p->headTimer*PI);
+    const float stepRotation = 0.01f;
+    c->up = Vector3RotateByAxisAngle(up, pitch, headSin*stepRotation + p->lean.x);
+
+    // Camera BOB
+    const float bobSide = 0.1f;
+    const float bobUp = 0.15f;
+    Vector3 bobbing = Vector3Scale(right, headSin*bobSide);
+    bobbing.y = fabsf(headCos*bobUp);
+
+    c->position = Vector3Add(c->position, Vector3Scale(bobbing, p->walkLerp));
+    c->target = Vector3Add(c->position, pitch);
+}
+
+void
+camera_init(CameraSys* c, PlayerSys* p)
+{
+    c->headTimer = 0.0f;
+    c->cam = {};
+    c->cam.fovy = 60.0f;
+    c->cam.projection = CAMERA_PERSPECTIVE;
+    c->cam.position = (Vector3)
     {
-        (float)p->player.x + TILE_WIDTH  * 0.5f,
-        (float)p->player.y + TILE_HEIGHT * 0.5f
+        p->player.position.coords.x,
+        p->player.position.coords.y + (BOTTOM_HEIGHT + p->headLerp),
+        p->player.position.coords.z,
     };
+
+    UpdateCameraFPS(&c->cam, p);
 }
 
 void
-camera_sync_viewport(CameraSys* c)
+camera_update(CameraSys* c, PlayerSys* p)
 {
-    c->cam.offset = (Vector2){ GetRenderWidth() * 0.5f, GetRenderHeight() * 0.5f };
-}
-
-void
-camera_init(CameraSys* c, const PlayerSys* p)
-{
-#if 0
-    c->cam.target = (Vector2){ (float)p->player.x, (float)p->player.y };
-    c->cam.offset = (Vector2){ GetRenderWidth()*0.5f, GetRenderHeight()*0.5f };
-    c->cam.rotation = 0.0f;
-    c->cam.zoom = 6.0f;
-#endif
-    c->cam.offset = (Vector2){ GetRenderWidth() * 0.5f, GetRenderHeight() * 0.5f };
-    c->cam.rotation = 0.0f;
-    c->cam.zoom = 6.0f;
-    c->cam.target = player_center(p);
-}
-
-void
-camera_update(CameraSys* c, const PlayerSys* p)
-{
-
     if (IsWindowResized())
     {
-        c->cam.offset = (Vector2){ GetRenderWidth() * 0.5f, GetRenderHeight() * 0.5f };
+        // need new logic for 3d camera now
     }
 
-    float wheel = GetMouseWheelMove();
-    if (0 != wheel)
+    c->cam.position = (Vector3){
+        p->player.position.coords.x,
+        p->player.position.coords.y + (BOTTOM_HEIGHT + p->headLerp),
+        p->player.position.coords.z,
+    };
+
+    float delta = GetFrameTime();
+    char sideway = (IsKeyDown(KEY_D) - IsKeyDown(KEY_A));
+    char forward = (IsKeyDown(KEY_W) - IsKeyDown(KEY_S));
+
+    if (p->player.position.isGrounded && ((forward != 0) || (sideway != 0)))
     {
-        const float dz = 0.125f;
-        c->cam.zoom += wheel * dz;
-        if (c->cam.zoom > 20.0f) c->cam.zoom = 20.0f;
-        if (c->cam.zoom <  2.0f) c->cam.zoom =  2.0f;
+        c->headTimer += delta * 3.0f;
+        p->walkLerp = Lerp(p->walkLerp, 1.0f, 10.0f * delta);
+        c->cam.fovy = Lerp(c->cam.fovy, 55.0f, 5.0f * delta);
     }
-    // c->cam.target = (Vector2){ (float)p->player.x, (float)p->player.y };
-    c->cam.target = player_center(p);
+    else
+    {
+        p->walkLerp = Lerp(p->walkLerp, 0.0f, 10.0f * delta);
+        c->cam.fovy = Lerp(c->cam.fovy, 60.0f, 5.0f * delta);
+    }
 
-    /* NOT WORKING */
-    // /* clamp so player don’t see gray outside the world near edges */
-    // const float world_w = WORLD_WIDTH  * (float)TILE_WIDTH;
-    // const float world_h = WORLD_HEIGHT * (float)TILE_HEIGHT;
-    // const float half_view_w = GetRenderWidth()  * 0.5f / c->cam.zoom;
-    // const float half_view_h = GetRenderHeight() * 0.5f / c->cam.zoom;
-    //
-    // if ((0 < world_w) && (0 < world_h))
-    // {
-    //     if (c->cam.target.x < half_view_w)            c->cam.target.x = half_view_w;
-    //     if (c->cam.target.y < half_view_h)            c->cam.target.y = half_view_h;
-    //     if (c->cam.target.x > world_w - half_view_w)  c->cam.target.x = world_w - half_view_w;
-    //     if (c->cam.target.y > world_h - half_view_h)  c->cam.target.y = world_h - half_view_h;
-    // }
+    p->lean.x = Lerp(p->lean.x, sideway * 0.02f, 10.0f * delta);
+    p->lean.y = Lerp(p->lean.y, forward * 0.015f, 10.0f * delta);
+
+    UpdateCameraFPS(&c->cam, p);
 }
+
