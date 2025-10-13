@@ -1,7 +1,7 @@
 #include <raylib.h>
 #include <math.h>
 #include "ui.h"
-#include "camera.h"
+#include "common.h"
 #include "types.h"
 #include "assets.h"
 
@@ -54,10 +54,27 @@ title_btn_rect(int index)
     const float y  = cy + (TOP_OFFSET + VERT_GAP * index);
     return (Rectangle){ x, y, W, H };
 }
-
 static Rectangle title_start_rect(void)   { return title_btn_rect(0); }
 static Rectangle title_options_rect(void) { return title_btn_rect(1); }
 static Rectangle title_quit_rect(void)    { return title_btn_rect(2); }
+
+
+static inline Rectangle
+pause_menu_btn_rect(int index)
+{
+    const float W = 400.0f;
+    const float H = 50.0f;
+    const float TOP_OFFSET = 50.0f;
+    const float VERT_GAP = 60.0f;
+    const float cx = (float)GetRenderWidth()  * 0.5f;
+    const float cy = (float)GetRenderHeight() * 0.5f;
+    const float x  = cx - (W * 0.5f);
+    const float y  = cy + (TOP_OFFSET + VERT_GAP * index);
+    return (Rectangle){ x, y, W, H };
+}
+static Rectangle pause_menu_resume_rect(void)  { return pause_menu_btn_rect(0); }
+static Rectangle pause_menu_quit_rect(void)    { return pause_menu_btn_rect(1); }
+
 
 static void
 draw_texture_cover(Texture2D tex, float zoom, float panX, float panY)
@@ -132,7 +149,7 @@ draw_witch_hat(const Assets* assets,
                int y_title,
                float alpha01)
 {
-    Texture2D hat = assets_get(assets, TEXTURE_WITCH_HAT);
+    Texture2D hat = assets_get(assets, ASSET_TEXURE, TEXTURE_WITCH_HAT);
     if (hat.id)
     {
         const float max_width_px  = screen_width * 0.10f;  // ≤ 10% of screen width
@@ -271,7 +288,7 @@ draw_ending_screen(const Assets* assets)
     int screen_width  = GetRenderWidth();
     int screen_height = GetRenderHeight();
 
-    Texture2D goodbye_cat = assets_get(assets, TEXTURE_GOODBYE_CAT);
+    Texture2D goodbye_cat = assets_get(assets, ASSET_TEXURE, TEXTURE_GOODBYE_CAT);
     if (goodbye_cat.id)
     {
         float scale = 0.12f;
@@ -295,10 +312,172 @@ draw_options_overlay(void)
     int y_title = (screen_height - font_size_title) / 2 - 40;
     DrawText(title, x_title, y_title, font_size_title, RAYWHITE);
 
+/* Options Button */
     Button resume_btn{};
-    resume_btn.bounds = title_start_rect();
+    resume_btn.bounds = pause_menu_resume_rect();
     resume_btn.label  = "Resume Game";
     ui_draw_button(&resume_btn);
+
+/* Quit to Title Button */
+    Button quit_to_title_btn{};
+    quit_to_title_btn.bounds = pause_menu_quit_rect();
+    quit_to_title_btn.label  = "Quit to Title";
+    ui_draw_button(&quit_to_title_btn);
+}
+
+static void
+dynamic_draw_hud_bottom_bar(Texture2D tex,
+                            int sw, int sh,
+                            float current)
+{
+    if (!tex.id) return;
+
+    float fill = current / 100.0f;
+    if (fill <= 0.0f) return;
+    if (fill > 1.0f)  fill = 1.0f;
+
+    static unsigned int cached_ids[16];
+    static float cached_top[16];
+    static float cached_h[16];
+    static int cached_n = 0;
+
+    float bar_top_px = 0.0f;
+    float bar_h_px   = (float)tex.height;
+
+    int idx = -1;
+    for (int i = 0; i < cached_n; ++i)
+    {
+
+        if (cached_ids[i] == tex.id)
+        {
+            idx = i;
+            break;
+        }
+    }
+
+    if (0 <= idx)
+    {
+        bar_top_px = cached_top[idx];
+        bar_h_px   = cached_h[idx];
+    }
+    else
+    {
+        Image img = LoadImageFromTexture(tex);
+        if (img.data)
+        {
+            Color *px = LoadImageColors(img);
+            int top = img.height, bottom = -1;
+            const int w = img.width, h = img.height;
+            for (int y = 0; y < h; ++y)
+            {
+                const int row = y * w;
+                for (int x = 0; x < w; ++x)
+                {
+                    if (px[row + x].a > 8)
+                    {
+                        if (y < top)    top = y;
+                        if (y > bottom) bottom = y;
+                    }
+                }
+            }
+            if (top <= bottom)
+            {
+                bar_top_px = (float)top;
+                bar_h_px   = (float)(bottom - top + 1);
+            }
+            else
+            {
+                bar_top_px = 0.0f;
+                bar_h_px   = (float)h;
+            }
+            UnloadImageColors(px);
+            UnloadImage(img);
+        }
+
+        if (cached_n < (int)(sizeof cached_ids / sizeof cached_ids[0]))
+        {
+            cached_ids[cached_n] = tex.id;
+            cached_top[cached_n] = bar_top_px;
+            cached_h[cached_n]   = bar_h_px;
+            cached_n++;
+        }
+    }
+
+    float scale = 3.0f;
+    float base_x = floorf((sw - tex.width  * scale) / 2.0f);
+    float base_y = floorf(sh - tex.height * scale);
+
+    float src_h = bar_h_px * fill;
+    Rectangle src =
+    {
+        .x = 0.0f,
+        .y = bar_top_px + (bar_h_px - src_h),
+        .width  = (float)tex.width,
+        .height = src_h
+    };
+
+    float dst_h = src_h * scale;
+    float bar_top_screen = base_y + bar_top_px * scale;
+    Rectangle dst = {
+        .x = base_x,
+        .y = floorf(bar_top_screen + (bar_h_px * scale - dst_h)),
+        .width  = tex.width * scale,
+        .height = dst_h
+    };
+
+    DrawTexturePro(tex, src, dst, (Vector2){0,0}, 0.0f, WHITE);
+}
+
+static int
+draw_hud_bottom_bar(Texture2D hud_item, int sw, int sh)
+{
+    int res = -1;
+
+    float scale = 3.0f;
+    float x = 0.0f;
+    float y = 0.0f;
+
+    if (!hud_item.id)
+    {
+        TraceLog(LOG_WARNING, "UI: Failed to load HUD item %u", hud_item.id);
+        goto exit;
+    }
+
+    x = floorf((sw - hud_item.width * scale) / 2.0f);
+    y = floorf(sh - hud_item.height * scale);
+
+    DrawTextureEx(hud_item, (Vector2){x, y}, 0.0f, scale, WHITE);
+
+    res = 0;
+exit:
+    return res;
+}
+
+static void
+draw_hud(const Assets* assets, const Entity* player)
+{
+    int screen_width  = GetRenderWidth();
+    int screen_height = GetRenderHeight();
+
+    Texture2D hud_back          = assets_get(assets, ASSET_HUD, HUD_BACK);
+    Texture2D hud_front         = assets_get(assets, ASSET_HUD, HUD_FRONT);
+    Texture2D hud_exp_bar       = assets_get(assets, ASSET_HUD, HUD_EXP_BAR);
+    Texture2D hud_left_angel    = assets_get(assets, ASSET_HUD, HUD_LEFT_ANGEL);
+    Texture2D hud_right_demon   = assets_get(assets, ASSET_HUD, HUD_RIGHT_DEMON);
+    Texture2D hud_hp_bar_var1   = assets_get(assets, ASSET_HUD, HUD_HP_BAR_VAR1);
+    Texture2D hud_mana_bar_var1 = assets_get(assets, ASSET_HUD, HUD_MANA_BAR_VAR1);
+    Texture2D hud_skill_slots   = assets_get(assets, ASSET_HUD, HUD_SKILL_SLOTS);
+
+    draw_hud_bottom_bar(hud_back, screen_width, screen_height);
+    draw_hud_bottom_bar(hud_exp_bar, screen_width, screen_height);
+    draw_hud_bottom_bar(hud_left_angel, screen_width, screen_height);
+    draw_hud_bottom_bar(hud_right_demon, screen_width, screen_height);
+    draw_hud_bottom_bar(hud_skill_slots, screen_width, screen_height);
+
+    dynamic_draw_hud_bottom_bar(hud_hp_bar_var1, screen_width, screen_height, player->health);
+    dynamic_draw_hud_bottom_bar(hud_mana_bar_var1, screen_width, screen_height, player->mana);
+
+    draw_hud_bottom_bar(hud_front, screen_width, screen_height);
 }
 
 void
@@ -354,7 +533,15 @@ ui_update(UI* ui, Assets* asset)
         }
         else if (OPTIONS == ui->currentOverlay)
         {
-            if (IsKeyPressed(KEY_ESCAPE) || ui_rect_clicked(title_start_rect())) resume_gameplay();
+            if (IsKeyPressed(KEY_ESCAPE) || ui_rect_clicked(pause_menu_resume_rect())) resume_gameplay();
+            if (ui_rect_clicked(pause_menu_quit_rect()))
+            {
+                if (IsAudioDeviceReady()) PlaySound(assets_click(asset));
+                ui->currentScreen  = TITLE;
+                ui->currentOverlay = NONE;
+                ui->game_is_paused = true;
+                EnableCursor();
+            }
         }
         else if (INVENTORY == ui->currentOverlay)
         {
@@ -374,7 +561,7 @@ ui_update(UI* ui, Assets* asset)
 }
 
 void
-ui_render(const UI* ui, const Assets* asset)
+ui_render(const UI* ui, const Assets* asset, const Entity* player)
 {
     switch (ui->currentScreen)
     {
@@ -390,6 +577,10 @@ ui_render(const UI* ui, const Assets* asset)
 
         case GAMEPLAY:
         {
+            if (NONE == ui->currentOverlay)
+            {
+                draw_hud(asset, player);
+            }
             if (OPTIONS == ui->currentOverlay)
             {
                 draw_options_overlay();

@@ -1,8 +1,6 @@
 #ifndef _WORLD_H
 #define _WORLD_H
 
-#include "types.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif

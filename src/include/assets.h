@@ -10,7 +10,7 @@ extern "C" {
 
 void assets_init(Assets* a);
 void assets_shutdown(Assets* a);
-Texture2D assets_get(const Assets* a, TextureID id);
+Texture2D assets_get(const Assets* a, AssetType asset_type, int id);
 
 static inline Sound assets_click(const Assets* a) { return a->sfx_click; }
 

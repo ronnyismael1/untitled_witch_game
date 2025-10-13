@@ -49,12 +49,20 @@ game_render(Game* g)
     EndMode3D();
 
 #ifdef DEBUG_MODE
+    const char* screen_str =  (BOARDING  == g->ui.currentScreen)  ? "BOARDING" :
+                              (TITLE     == g->ui.currentScreen)  ? "TITLE" :
+                              (GAMEPLAY  == g->ui.currentScreen)  ? "GAMEPLAY" :
+                              (ENDING    == g->ui.currentScreen)  ? "ENDING" : "UNKNOWN";
+    const char* overlay_str = (NONE      == g->ui.currentOverlay) ? "NONE" :
+                              (OPTIONS   == g->ui.currentOverlay) ? "OPTIONS" :
+                              (INVENTORY == g->ui.currentOverlay) ? "INVENTORY" : "UNKNOWN";
     DrawRectangle(5, 5, 350, 120, Fade(SKYBLUE, 0.5f));
     DrawRectangleLines(5, 5, 350, 120, BLUE);
-    DrawText(TextFormat("Camera Target: (%.2f, %.2f)", g->camera.cam.target.x, g->camera.cam.target.y), 15, 10, 20, RED);
+    DrawText(TextFormat("ui.currentScreen: %s", screen_str), 15, 10, 20, RED);
+    DrawText(TextFormat("ui.currentOverlay: %s", overlay_str), 15, 35, 20, RED);
 #endif
 
-    ui_render(&g->ui, &g->assets);
+    ui_render(&g->ui, &g->assets, &g->players.player);
     EndDrawing();
 }
 

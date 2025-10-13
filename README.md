@@ -36,4 +36,5 @@ cmake --build build-win --config Release -j
 ## DEBUGGING
 
 `find . -type f -name "*.cpp" -exec sh -c 'echo "==== {} ===="; cat "{}"' \;`
-
+`find . -type f \( -name "*.cpp" -o -name "*.h" \)   -exec sh -c 'echo "==== {} ===="; cat "{}"' \;`
+`find . -type f \( -name "*.cpp" -o -name "*.h" \) -exec cat {} + | wc -l`

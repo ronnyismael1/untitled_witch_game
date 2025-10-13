@@ -1,4 +1,5 @@
 #include "world.h"
+#include "raylib.h"
 
 static void
 draw_manual_dev_map(void)

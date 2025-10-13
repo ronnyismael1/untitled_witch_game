@@ -11,12 +11,29 @@ extern "C" {
 
 typedef enum _TextureID
 {
-    TEXTURE_WORLD = 0,
-    TEXTURE_PLAYER,
-    TEXTURE_WITCH_HAT,    /* todo: move to png struct and put that in assets? */
-    TEXTURE_GOODBYE_CAT,  /* ^^ */
+    TEXTURE_WITCH_HAT = 0,
+    TEXTURE_GOODBYE_CAT,
     TEX__COUNT
 } TextureID;
+
+typedef enum _HudTextureID
+{
+    HUD_EXP_BAR = 0,
+    HUD_HP_BAR_VAR1,
+    HUD_HP_BAR_VAR2,
+    HUD_BACK,
+    HUD_FRONT,
+    HUD_LEFT_ANGEL,
+    HUD_MANA_BAR_VAR1,
+    HUD_MANA_BAR_VAR2,
+    HUD_MANA_BAR_VAR3,
+    HUD_RAGE_BAR,
+    HUD_RIGHT_ANGEL,
+    HUD_RIGHT_DEMON,
+    HUD_SKILL_SLOTS,
+    HUD_SKILL_SLOTS_WITH_BUTTONS,
+    HUD__COUNT
+} HudTextureID;
 
 typedef struct _Tile
 {
@@ -35,12 +52,22 @@ typedef struct _Position
 typedef struct _Entity
 {
     Position position;
+    float health;
+    float mana;
 } Entity;
+
+typedef enum _AssetType
+{
+    ASSET_TEXURE = 0,
+    ASSET_SOUND,
+    ASSET_HUD,
+} AssetType;
 
 typedef struct _Assets
 {
     Texture2D textures[TEX__COUNT];
     Texture2D ui_bgs[UI_BG_MAX];
+    Texture2D ui_hud[HUD__COUNT];
     Sound sfx_click;
     int ui_bgs_count;
 } Assets;

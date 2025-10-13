@@ -86,6 +86,8 @@ player_init(PlayerSys* p)
     p->headTimer = 0.0f;
     p->walkLerp = 0.0f;
     p->sensitivity = { 0.001f, 0.001f };
+    p->player.health = 100.0f;
+    p->player.mana = 100.0f;
 }
 
 void
